@@ -65,25 +65,27 @@ public class CategoriesController : ControllerBase
         return Ok(new { inserted = categories.Count });
     }
 
-    // [HttpGet("products")]
-    // public async Task<IActionResult> WithProducts()
-    // {
-    //     var data = await _context.Categories
-    //         .Select(c => new CategoryWithProductsDto
-    //         {
-    //             Id = c.Id,
-    //             Name = c.Name,
-    //             Products = c.Products.Select(p => new ProductSummaryDto
-    //             {
-    //                 Id = p.Id,
-    //                 Name = p.Name,
-    //                 Price = p.Price,
-    //                 StockQty = p.StockQty
-    //             }).ToList()
-    //         })
-    //         .ToListAsync();
-    //     return Ok(data);
-    // }
+    [HttpGet("products")]
+    public async Task<IActionResult> WithProducts()
+    {
+        var data = await _context.Categories
+            .Select(c => new
+            {
+                c.Id,
+                c.Name,
+                products = c.Products.Select(p => new
+                {
+                    p.Id,
+                    p.Name,
+                    p.SKU,
+                    p.Price,
+                    p.StockQty
+                })
+            })
+            .ToListAsync();
+
+        return Ok(data);
+    }
 
     [HttpGet("count")]
     public async Task<IActionResult> Count()
