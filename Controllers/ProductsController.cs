@@ -115,6 +115,37 @@ public class ProductsController : ControllerBase
         return Ok(new { inserted = products.Count });
     }
 
+    [HttpGet("with-details")]
+    public async Task<IActionResult> WithDetails()
+    {
+        var products = await _context.Products
+            .Include(p => p.Category)
+            .Include(p => p.Supplier)
+            .Select(p => new
+            {
+                p.Id,
+                p.Name,
+                p.SKU,
+                p.Price,
+                p.StockQty,
+                category = new
+                {
+                    p.Category.Id,
+                    p.Category.Name
+                },
+                supplier = new
+                {
+                    p.Supplier.Id,
+                    p.Supplier.Name,
+                    p.Supplier.Email,
+                    p.Supplier.Phone
+                }
+            })
+            .ToListAsync();
+
+        return Ok(products);
+    }
+
     [HttpGet("count")]
     public async Task<IActionResult> Count()
         => Ok(new { totalProducts = await _context.Products.CountAsync() });
